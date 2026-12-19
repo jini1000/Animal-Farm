@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🏰 동물 친구들 앱 활동</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Jua & Cinzel Decorative -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Jua&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --font-main: 'Jua', sans-serif;
+      --font-deco: 'Cinzel Decorative', serif;
+    }
+
+    html, body {
+      font-family: var(--font-main);
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 높이가 520px 이하인 아주 낮은 화면에서만 스크롤 허용 */
+    @media (max-height: 520px) {
+      html, body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+    }
+
+    .font-deco {
+      font-family: var(--font-deco);
+    }
+
+    /* 동화 속 성을 연상시키는 파스텔 그라데이션 & 반짝이는 별빛 패턴 */
+    .magic-bg {
+      background: linear-gradient(135deg, #fce7f3 0%, #ede9fe 35%, #e0f2fe 70%, #fef9c3 100%);
+      position: relative;
+    }
+
+    .magic-bg::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(255, 255, 255, 0.95) 50%, transparent 100%),
+        radial-gradient(3px 3px at 40% 12%, rgba(253, 224, 71, 0.85) 50%, transparent 100%),
+        radial-gradient(2px 2px at 72% 28%, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+        radial-gradient(3px 3px at 88% 18%, rgba(244, 114, 182, 0.6) 50%, transparent 100%),
+        radial-gradient(2px 2px at 25% 65%, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+        radial-gradient(3px 3px at 60% 78%, rgba(253, 224, 71, 0.8) 50%, transparent 100%),
+        radial-gradient(2px 2px at 85% 70%, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 10% 85%, rgba(167, 139, 250, 0.65) 50%, transparent 100%);
+      background-size: 260px 260px;
+      animation: twinkle 5s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(1); }
+      100% { opacity: 0.95; transform: scale(1.02); }
+    }
+
+    /* 부드러운 카드 호버 및 버튼 효과 */
+    .fairy-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(10px);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 25px rgba(167, 139, 250, 0.18), inset 0 0 12px rgba(255, 255, 255, 0.8);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+    .fairy-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 32px rgba(167, 139, 250, 0.28);
+    }
+
+    /* 소리 찾기 바운스 애니메이션 */
+    @keyframes animalBounce {
+      0% { transform: scale(1); }
+      25% { transform: scale(1.14) rotate(-4deg); }
+      50% { transform: scale(0.95) rotate(4deg); }
+      75% { transform: scale(1.08) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-animal-bounce {
+      animation: animalBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 3D 짝맞추기 카드 스타일 */
+    .card-scene {
+      perspective: 900px;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-back {
+      background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+      border: 4px solid #facc15;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28), inset 0 0 15px rgba(250, 204, 21, 0.35);
+    }
+    .card-front {
+      background: linear-gradient(145deg, #ffffff, #fef3c7);
+      border: 4px solid #f472b6;
+      transform: rotateY(180deg);
+      box-shadow: 0 6px 14px rgba(244, 114, 182, 0.25);
+    }
+    .card-inner.is-matched .card-front {
+      border-color: #34d399;
+      background: linear-gradient(145deg, #ecfdf5, #d1fae5);
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.5);
+    }
+
+    /* 상상 동물 스테이지 & 파츠 */
+    #creator-stage {
+      position: relative;
+      width: 100%;
+      flex: 1 1 0%;
+      min-height: 240px;
+      touch-action: none;
+      overflow: hidden;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.92) 0%, rgba(243, 232, 255, 0.7) 100%);
+      border: 4px solid #ffffff;
+      box-shadow: inset 0 0 30px rgba(192, 132, 252, 0.2), 0 10px 25px rgba(139, 92, 246, 0.15);
+    }
+
+    #face-base {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 6px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 14px 30px rgba(147, 51, 234, 0.16), inset 0 -14px 24px rgba(0, 0, 0, 0.06);
+      transition: background-color 0.35s ease;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* 반응형 유동 글자/이모지 크기 */
+    .sound-emoji {
+      font-size: clamp(2.4rem, 7vmin, 4.5rem);
+      line-height: 1.1;
+    }
+    .sound-name {
+      font-size: clamp(1.05rem, 2.6vmin, 1.6rem);
+    }
+    .memory-emoji {
+      font-size: clamp(1.8rem, 6vmin, 3.6rem);
+      line-height: 1.1;
+    }
+    .memory-name {
+      font-size: clamp(0.75rem, 1.9vmin, 1.05rem);
+    }
+
+    /* 드래그 가능한 파츠 래퍼 */
+    .part-item {
+      position: absolute;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border: 2.5px solid transparent;
+      border-radius: 14px;
+      box-sizing: content-box;
+      /* left/top은 파츠의 중심 좌표이며, transform은 translate(-50%, -50%) rotate(...) 사용 */
+      transform-origin: center center;
+    }
+    .part-item:active {
+      cursor: grabbing;
+    }
+    .part-item svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.12));
+    }
+    .part-item.is-selected {
+      border: 2.5px dashed #9333ea;
+      background-color: rgba(192, 132, 252, 0.12);
+    }
+
+    /* 선택 시 나타나는 회전 및 크기 조절 핸들 */
+    .part-handle {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+      border: 2.5px solid #ffffff;
+      z-index: 30;
+      touch-action: none;
+    }
+    .part-item.is-selected .part-handle {
+      display: flex;
+    }
+    .handle-rotate {
+      top: -42px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      color: white;
+      cursor: grab;
+    }
+    .handle-rotate::after {
+      content: "";
+      position: absolute;
+      bottom: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2.5px;
+      height: 10px;
+      background: #9333ea;
+      pointer-events: none;
+    }
+    .handle-scale {
+      right: -18px;
+      bottom: -18px;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      color: white;
+      cursor: nwse-resize;
+    }
+
+    /* 꽃가루 캔버스 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+    }
+
+    /* 활성 탭 버튼 스타일 */
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: #ffffff;
+      border-color: #ffffff;
+      box-shadow: 0 6px 14px rgba(139, 92, 246, 0.35);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="magic-bg text-slate-800">
+
+  <!-- 꽃가루(Confetti) 애니메이션 캔버스 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 메인 앱 컨테이너 (100dvh 자동 맞춤 플렉스) -->
+  <div class="relative z-10 h-full max-w-6xl mx-auto px-2.5 sm:px-5 py-2 sm:py-3 flex flex-col overflow-hidden">
+
+    <!-- 상단 슬림 헤더 -->
+    <header class="fairy-card shrink-0 rounded-2xl sm:rounded-3xl px-3 sm:px-5 py-2 sm:py-2.5 mb-2 sm:mb-3 flex flex-wrap items-center justify-between gap-2">
+      <button id="header-title-btn" type="button" class="flex items-center gap-2 text-left group focus:outline-none">
+        <span class="text-2xl sm:text-3xl transition-transform group-hover:scale-110">🏰</span>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 bg-clip-text text-transparent tracking-wide leading-tight">
+            동물 친구들 앱 활동
+          </h1>
+          <p class="hidden sm:block text-[10px] sm:text-xs text-purple-400 font-deco tracking-widest -mt-0.5">ANIMAL FRIENDS PLAYGROUND</p>
+        </div>
+      </button>
+
+      <!-- 내비게이션 탭 4개 -->
+      <nav class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2" aria-label="메인 메뉴">
+        <button type="button" data-tab="main" class="tab-btn active px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm md:text-base bg-white/90 text-purple-700 border-2 border-purple-200 hover:bg-purple-50 transition-all shadow-sm">
+          🏠 메인
+        </button>
+        <button type="button" data-tab="sounds" class="tab-btn px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm md:text-base bg-white/90 text-purple-700 border-2 border-purple-200 hover:bg-purple-50 transition-all shadow-sm">
+          🔊 1. 소리 찾기
+        </button>
+        <button type="button" data-tab="memory" class="tab-btn px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm md:text-base bg-white/90 text-purple-700 border-2 border-purple-200 hover:bg-purple-50 transition-all shadow-sm">
+          🃏 2. 짝맞추기
+        </button>
+        <button type="button" data-tab="creator" class="tab-btn px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl text-xs sm:text-sm md:text-base bg-white/90 text-purple-700 border-2 border-purple-200 hover:bg-purple-50 transition-all shadow-sm">
+          🎨 3. 상상 동물
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==========================================
+         0. 메인 화면 섹션
+         ========================================== -->
+    <section id="tab-main" class="tab-section flex-1 min-h-0 flex flex-col justify-center gap-3 sm:gap-5 overflow-y-auto py-1">
+      <div class="fairy-card shrink-0 rounded-3xl p-4 sm:p-7 text-center">
+        <div class="inline-block bg-gradient-to-r from-amber-200 via-pink-200 to-purple-200 px-4 py-1 rounded-full text-purple-800 text-xs sm:text-sm mb-2 sm:mb-3 shadow-sm">
+          ✨ 반짝이는 동화 속 동물 친구들과 함께 놀아요 ✨
+        </div>
+        <h2 class="text-xl sm:text-3xl text-purple-800 mb-1.5 leading-snug">
+          동물 친구들 놀이방에 오신 걸 환영해요!
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">
+          아래에서 재미있는 놀이를 골라 눌러보세요. 소리를 듣고, 카드를 뒤집고, 멋진 상상 동물을 꾸밀 수 있어요!
+        </p>
+      </div>
+
+      <!-- 3가지 미니 게임 큰 메뉴 카드 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 flex-1 min-h-0 max-h-[420px]">
+        <!-- 카드 1: 소리 찾기 -->
+        <button type="button" data-goto="sounds" class="fairy-card rounded-3xl p-4 sm:p-6 text-center flex flex-col items-center justify-center gap-2 sm:gap-3 group cursor-pointer focus:outline-none">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-amber-200 to-orange-300 flex items-center justify-center text-3xl sm:text-4xl shadow-md group-hover:scale-110 transition-transform">
+            🔊
+          </div>
+          <h3 class="text-lg sm:text-2xl text-amber-700">1. 동물 소리 찾기</h3>
+          <p class="text-slate-600 text-xs sm:text-sm">
+            귀여운 동물 친구들을 눌러서 어떤 소리를 내는지 함께 들어보아요!
+          </p>
+          <span class="px-5 py-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 text-white text-sm sm:text-base shadow-md group-hover:shadow-lg">
+            놀이 시작하기 👉
+          </span>
+        </button>
+
+        <!-- 카드 2: 짝맞추기 -->
+        <button type="button" data-goto="memory" class="fairy-card rounded-3xl p-4 sm:p-6 text-center flex flex-col items-center justify-center gap-2 sm:gap-3 group cursor-pointer focus:outline-none">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-sky-200 to-indigo-300 flex items-center justify-center text-3xl sm:text-4xl shadow-md group-hover:scale-110 transition-transform">
+            🃏
+          </div>
+          <h3 class="text-lg sm:text-2xl text-indigo-700">2. 동물 짝맞추기</h3>
+          <p class="text-slate-600 text-xs sm:text-sm">
+            카드를 두 장씩 뒤집어서 똑같은 동물 친구 8쌍을 모두 찾아보아요!
+          </p>
+          <span class="px-5 py-2 rounded-full bg-gradient-to-r from-sky-400 to-indigo-500 text-white text-sm sm:text-base shadow-md group-hover:shadow-lg">
+            놀이 시작하기 👉
+          </span>
+        </button>
+
+        <!-- 카드 3: 상상 동물 꾸미기 -->
+        <button type="button" data-goto="creator" class="fairy-card rounded-3xl p-4 sm:p-6 text-center flex flex-col items-center justify-center gap-2 sm:gap-3 group cursor-pointer focus:outline-none">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-pink-200 to-purple-300 flex items-center justify-center text-3xl sm:text-4xl shadow-md group-hover:scale-110 transition-transform">
+            🎨
+          </div>
+          <h3 class="text-lg sm:text-2xl text-pink-700">3. 상상 동물 꾸미기</h3>
+          <p class="text-slate-600 text-xs sm:text-sm">
+            눈, 코, 입, 왕관과 리본을 자유롭게 붙이고 돌려서 멋진 동물을 만들어요!
+          </p>
+          <span class="px-5 py-2 rounded-full bg-gradient-to-r from-pink-400 to-purple-500 text-white text-sm sm:text-base shadow-md group-hover:shadow-lg">
+            놀이 시작하기 👉
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         1. 소리 찾기 탭 섹션
+         ========================================== -->
+    <section id="tab-sounds" class="tab-section hidden flex-1 min-h-0 flex flex-col gap-2 sm:gap-3">
+      <div class="fairy-card shrink-0 rounded-2xl sm:rounded-3xl px-4 py-2.5 sm:px-6 sm:py-3.5">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div class="text-center sm:text-left">
+            <h2 class="text-xl sm:text-2xl text-purple-800">🔊 동물 소리 찾기</h2>
+            <p class="text-slate-600 text-xs sm:text-sm">
+              동물 친구를 누르면 귀여운 울음소리가 들려요! (MP3가 없으면 기본 효과음이 나와요)
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span id="mp3-status" class="text-xs sm:text-sm text-teal-700">연결된 내 MP3: 0개</span>
+            <label for="mp3-file-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white text-xs sm:text-sm shadow-md hover:brightness-105 active:scale-95 transition">
+              📂 내 MP3 연결
+            </label>
+            <input id="mp3-file-input" type="file" accept="audio/mpeg,audio/mp3,.mp3" multiple class="hidden" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 8종 동물 버튼 그리드 (남은 화면 높이에 자동 맞춤) -->
+      <div id="sound-grid" class="flex-1 min-h-0 grid grid-cols-2 grid-rows-4 sm:grid-cols-4 sm:grid-rows-2 gap-2.5 sm:gap-4">
+        <!-- JS로 동적 생성 -->
+      </div>
+    </section>
+
+    <!-- ==========================================
+         2. 짝맞추기 탭 섹션
+         ========================================== -->
+    <section id="tab-memory" class="tab-section hidden flex-1 min-h-0 flex flex-col gap-2 sm:gap-3 relative">
+      <div class="fairy-card shrink-0 rounded-2xl sm:rounded-3xl px-4 py-2.5 sm:px-6 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-left">
+          <h2 class="text-xl sm:text-2xl text-indigo-800">🃏 동물 짝맞추기</h2>
+          <p class="hidden sm:block text-slate-600 text-xs sm:text-sm">카드를 눌러서 똑같은 동물 친구를 찾아주세요!</p>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="px-3.5 py-1.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-indigo-800 text-sm sm:text-lg">
+            찾은 짝: <span id="match-count" class="font-bold text-pink-600">0</span> / 8
+          </div>
+          <button id="memory-restart-btn" type="button" class="px-3.5 py-1.5 sm:py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-white text-sm sm:text-base shadow-md hover:brightness-105 active:scale-95 transition">
+            🔄 다시 하기
+          </button>
+        </div>
+      </div>
+
+      <!-- 남은 가로·세로 공간 중 작은 쪽에 맞춰 정사각형 자동 계산 래퍼 -->
+      <div id="memory-board-wrap" class="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden p-1">
+        <!-- 4x4 카드 보드 -->
+        <div id="memory-board" class="grid grid-cols-4 grid-rows-4 gap-2 sm:gap-3">
+          <!-- JS로 동적 생성 -->
+        </div>
+      </div>
+
+      <!-- 축하 모달 (화면을 밀지 않도록 중앙 오버레이로 표시) -->
+      <div id="memory-win-banner" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="fairy-card rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-br from-yellow-50 via-pink-50 to-purple-50 border-4 border-amber-300 max-w-md w-full shadow-2xl">
+          <div class="text-5xl sm:text-6xl mb-3">🎉🏆🎉</div>
+          <h3 class="text-2xl sm:text-3xl text-pink-600 mb-2">우와! 8쌍을 모두 찾았어요!</h3>
+          <p class="text-slate-700 text-base sm:text-lg mb-5">정말 대단해요! 한 번 더 도전해 볼까요?</p>
+          <button id="memory-win-restart-btn" type="button" class="px-7 py-3 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white text-lg shadow-lg hover:scale-105 transition">
+            🔄 다시 하기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         3. 상상 동물 꾸미기 탭 섹션
+         ========================================== -->
+    <section id="tab-creator" class="tab-section hidden flex-1 min-h-0 flex flex-col gap-2">
+      <!-- 상단 선택 파츠 조작 바 + 다시 하기 -->
+      <div class="fairy-card shrink-0 rounded-2xl sm:rounded-3xl px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-purple-900">
+          <span class="px-2.5 py-1 rounded-xl bg-white border border-purple-200 shadow-xs">
+            선택: <strong id="selected-part-name" class="text-pink-600">파츠를 눌러보세요</strong>
+          </span>
+          <span class="px-2 py-1 rounded-xl bg-white border border-purple-200">
+            <strong id="selected-part-scale">100%</strong>
+          </span>
+          <span class="px-2 py-1 rounded-xl bg-white border border-purple-200">
+            <strong id="selected-part-angle">0°</strong>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
+          <button type="button" id="btn-scale-down" class="ctrl-btn px-2.5 py-1.5 rounded-xl bg-white border-2 border-sky-200 text-sky-700 text-xs sm:text-sm hover:bg-sky-50 active:scale-95 transition disabled:opacity-40" disabled>➖</button>
+          <button type="button" id="btn-scale-up" class="ctrl-btn px-2.5 py-1.5 rounded-xl bg-white border-2 border-sky-200 text-sky-700 text-xs sm:text-sm hover:bg-sky-50 active:scale-95 transition disabled:opacity-40" disabled>➕</button>
+          <button type="button" id="btn-rotate-left" class="ctrl-btn px-2.5 py-1.5 rounded-xl bg-white border-2 border-purple-200 text-purple-700 text-xs sm:text-sm hover:bg-purple-50 active:scale-95 transition disabled:opacity-40" disabled>↺</button>
+          <button type="button" id="btn-rotate-right" class="ctrl-btn px-2.5 py-1.5 rounded-xl bg-white border-2 border-purple-200 text-purple-700 text-xs sm:text-sm hover:bg-purple-50 active:scale-95 transition disabled:opacity-40" disabled>↻</button>
+          <button type="button" id="btn-color-part" class="ctrl-btn px-2.5 py-1.5 rounded-xl bg-white border-2 border-pink-200 text-pink-700 text-xs sm:text-sm hover:bg-pink-50 active:scale-95 transition disabled:opacity-40" disabled>🎨</button>
+          <button type="button" id="btn-reset-part" class="ctrl-btn px-2.5 py-1.5 rounded-xl bg-white border-2 border-amber-200 text-amber-700 text-xs sm:text-sm hover:bg-amber-50 active:scale-95 transition disabled:opacity-40" disabled>↩️</button>
+          <button id="creator-reset-btn" type="button" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-400 to-pink-500 text-white text-xs sm:text-sm shadow-sm hover:brightness-105 active:scale-95 transition">
+            🔄 다시 하기
+          </button>
+        </div>
+      </div>
+
+      <!-- 스테이지 영역 (남은 화면 높이 100% 자동 사용) -->
+      <div id="creator-stage" class="rounded-2xl sm:rounded-3xl">
+        <!-- 중앙 동물 얼굴 베이스 -->
+        <div id="face-base" style="background-color: #FEF08A;"></div>
+        <!-- 35개의 SVG 파츠가 JS로 배치됨 -->
+      </div>
+
+      <!-- 하단 얼굴 컬러 선택 바 (5가지 파스텔 컬러) -->
+      <div class="fairy-card shrink-0 rounded-2xl sm:rounded-3xl px-3 py-2 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <span class="text-xs sm:text-base text-purple-800">🎨 얼굴 색:</span>
+        <button type="button" data-face-color="#FEF08A" class="face-color-btn px-3 py-1.5 rounded-xl bg-yellow-200 border-2 border-yellow-400 text-yellow-900 text-xs sm:text-sm shadow-xs hover:scale-105 transition">
+          💛 노랑
+        </button>
+        <button type="button" data-face-color="#FBCFE8" class="face-color-btn px-3 py-1.5 rounded-xl bg-pink-200 border-2 border-pink-400 text-pink-900 text-xs sm:text-sm shadow-xs hover:scale-105 transition">
+          🩷 핑크
+        </button>
+        <button type="button" data-face-color="#BAE6FD" class="face-color-btn px-3 py-1.5 rounded-xl bg-sky-200 border-2 border-sky-400 text-sky-900 text-xs sm:text-sm shadow-xs hover:scale-105 transition">
+          🩵 하늘
+        </button>
+        <button type="button" data-face-color="#A7F3D0" class="face-color-btn px-3 py-1.5 rounded-xl bg-emerald-200 border-2 border-emerald-400 text-emerald-900 text-xs sm:text-sm shadow-xs hover:scale-105 transition">
+          💚 민트
+        </button>
+        <button type="button" data-face-color="#DDD6FE" class="face-color-btn px-3 py-1.5 rounded-xl bg-purple-200 border-2 border-purple-400 text-purple-900 text-xs sm:text-sm shadow-xs hover:scale-105 transition">
+          💜 보라
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 전역 오디오 관리 (Web Audio API & HTML5 Audio)
+       ========================================================================= */
+    let audioCtx = null;
+    let currentHtmlAudio = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function stopAllAnimalSounds() {
+      if (currentHtmlAudio) {
+        try {
+          currentHtmlAudio.pause();
+          currentHtmlAudio.currentTime = 0;
+        } catch (e) {}
+        currentHtmlAudio = null;
+      }
+    }
+
+    // 경쾌한 '톡!' 효과음
+    function playPopSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+
+    // 짝맞추기 성공 효과음
+    function playMatchSuccessSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+        gain.gain.setValueAtTime(0.22, now + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.09);
+        osc.stop(now + idx * 0.09 + 0.24);
+      });
+    }
+
+    // 8쌍 완료 축하 멜로디
+    function playWinMelody() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [
+        { f: 523.25, t: 0.0, d: 0.14 },
+        { f: 659.25, t: 0.14, d: 0.14 },
+        { f: 783.99, t: 0.28, d: 0.14 },
+        { f: 1046.5, t: 0.42, d: 0.35 },
+        { f: 783.99, t: 0.78, d: 0.14 },
+        { f: 1046.5, t: 0.94, d: 0.45 }
+      ];
+      notes.forEach(n => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        gain.gain.setValueAtTime(0.24, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.t);
+        osc.stop(now + n.t + n.d + 0.02);
+      });
+    }
+
+    // MP3 없을 때 각 동물 특징에 맞는 Web Audio API 대체 효과음
+    function playFallbackAnimalSound(animalId) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      switch (animalId) {
+        case 'goat': { // 염소: 떨리는 음메~
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(340, now);
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.value = 18;
+          lfoGain.gain.value = 28;
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          lfo.start(now);
+          osc.start(now);
+          lfo.stop(now + 0.55);
+          osc.stop(now + 0.55);
+          break;
+        }
+        case 'duck': { // 오리: 꽥꽥
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.linearRampToValueAtTime(320, now + 0.12);
+          osc.frequency.setValueAtTime(500, now + 0.18);
+          osc.frequency.linearRampToValueAtTime(300, now + 0.32);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.setValueAtTime(0.01, now + 0.14);
+          gain.gain.setValueAtTime(0.16, now + 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.start(now);
+          osc.stop(now + 0.38);
+          break;
+        }
+        case 'pig': { // 돼지: 꿀꿀
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.linearRampToValueAtTime(220, now + 0.12);
+          osc.frequency.setValueAtTime(150, now + 0.18);
+          osc.frequency.linearRampToValueAtTime(210, now + 0.32);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          osc.start(now);
+          osc.stop(now + 0.38);
+          break;
+        }
+        case 'dog': { // 강아지: 멍멍!
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.11);
+          osc.frequency.setValueAtTime(390, now + 0.16);
+          osc.frequency.exponentialRampToValueAtTime(200, now + 0.28);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.setValueAtTime(0.01, now + 0.12);
+          gain.gain.setValueAtTime(0.15, now + 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.32);
+          break;
+        }
+        case 'hen': { // 암탉: 꼬꼬댁!
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.linearRampToValueAtTime(860, now + 0.1);
+          osc.frequency.setValueAtTime(640, now + 0.14);
+          osc.frequency.linearRampToValueAtTime(980, now + 0.32);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.44);
+          break;
+        }
+        case 'cat': { // 고양이: 야옹~
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.15);
+          osc.frequency.exponentialRampToValueAtTime(480, now + 0.48);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+          osc.start(now);
+          osc.stop(now + 0.52);
+          break;
+        }
+        case 'cow': { // 송아지: 음머~
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.55);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+          osc.start(now);
+          osc.stop(now + 0.65);
+          break;
+        }
+        case 'elephant': { // 코끼리: 뿌우~!
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.25);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.58);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+          osc.start(now);
+          osc.stop(now + 0.65);
+          break;
+        }
+        default:
+          playPopSound();
+      }
+    }
+
+    /* =========================================================================
+       2. 꽃가루(Confetti) 애니메이션 관리
+       ========================================================================= */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function startConfetti() {
+      stopConfetti();
+      resizeConfettiCanvas();
+      confettiCanvas.style.display = 'block';
+      const colors = ['#f472b6', '#a855f7', '#38bdf8', '#facc15', '#34d399', '#fb7185'];
+      confettiParticles = [];
+      for (let i = 0; i < 140; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: Math.random() * -confettiCanvas.height,
+          w: Math.random() * 10 + 6,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 3,
+          vy: Math.random() * 3.5 + 2.5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.16
+        });
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y > confettiCanvas.height + 20) {
+            p.y = -15;
+            p.x = Math.random() * confettiCanvas.width;
+          }
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      }
+      animateConfetti();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      confettiParticles = [];
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiCanvas.style.display = 'none';
+    }
+
+    /* =========================================================================
+       3. 탭 전환 로직 (이동 시 꽃가루 및 소리 즉시 정지)
+       ========================================================================= */
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabSections = document.querySelectorAll('.tab-section');
+
+    function switchTab(tabName) {
+      // 진행 중인 꽃가루와 동물 소리 즉시 정지
+      stopConfetti();
+      stopAllAnimalSounds();
+
+      tabSections.forEach(sec => {
+        if (sec.id === `tab-${tabName}`) {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      tabBtns.forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      // 탭 진입 시 레이아웃 크기 자동 맞춤
+      requestAnimationFrame(() => {
+        if (tabName === 'memory') {
+          resizeMemoryBoard();
+        } else if (tabName === 'creator') {
+          if (!creatorInitialized) {
+            initCreatorParts();
+          } else {
+            resizeCreatorStage();
+          }
+        }
+      });
+    }
+
+    // 상단 탭 버튼, 헤더 타이틀, 메인 메뉴 카드 클릭 시 탭 이동
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        playPopSound();
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    document.getElementById('header-title-btn').addEventListener('click', () => {
+      playPopSound();
+      switchTab('main');
+    });
+
+    document.querySelectorAll('[data-goto]').forEach(card => {
+      card.addEventListener('click', () => {
+        playPopSound();
+        switchTab(card.dataset.goto);
+      });
+    });
+
+    /* =========================================================================
+       4. [1. 소리 찾기 탭] 구현 (8종 동물 데이터 + MP3 연결 + 대체 효과음)
+       ========================================================================= */
+    const ANIMALS = [
+      { id: 'goat', name: '염소', emoji: '🐐', file: 'goat.mp3', bg: 'from-amber-50 to-yellow-100', border: 'border-amber-200' },
+      { id: 'duck', name: '오리', emoji: '🦆', file: 'duck.mp3', bg: 'from-sky-50 to-cyan-100', border: 'border-sky-200' },
+      { id: 'pig', name: '돼지', emoji: '🐷', file: 'pig.mp3', bg: 'from-pink-50 to-rose-100', border: 'border-pink-200' },
+      { id: 'dog', name: '강아지', emoji: '🐶', file: 'dog.mp3', bg: 'from-orange-50 to-amber-100', border: 'border-orange-200' },
+      { id: 'hen', name: '암탉', emoji: '🐔', file: 'hen.mp3', bg: 'from-red-50 to-orange-100', border: 'border-red-200' },
+      { id: 'cat', name: '고양이', emoji: '🐱', file: 'cat.mp3', bg: 'from-purple-50 to-fuchsia-100', border: 'border-purple-200' },
+      { id: 'cow', name: '송아지', emoji: '🐮', file: 'cow.mp3', bg: 'from-emerald-50 to-teal-100', border: 'border-emerald-200' },
+      { id: 'elephant', name: '코끼리', emoji: '🐘', file: 'elephant.mp3', bg: 'from-indigo-50 to-blue-100', border: 'border-indigo-200' }
+    ];
+
+    // 사용자가 로컬에서 연결한 MP3 파일 ObjectURL 저장소
+    const localMp3Map = new Map();
+    const mp3FileInput = document.getElementById('mp3-file-input');
+    const mp3StatusEl = document.getElementById('mp3-status');
+
+    mp3FileInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      let matchedCount = 0;
+
+      files.forEach(file => {
+        const lowerName = file.name.toLowerCase();
+        const found = ANIMALS.find(a =>
+          lowerName === a.file.toLowerCase() ||
+          lowerName.includes(a.id) ||
+          file.name.includes(a.name)
+        );
+        if (found) {
+          if (localMp3Map.has(found.id)) {
+            URL.revokeObjectURL(localMp3Map.get(found.id));
+          }
+          localMp3Map.set(found.id, URL.createObjectURL(file));
+          matchedCount++;
+        }
+      });
+
+      mp3StatusEl.textContent = `연결된 내 MP3: ${localMp3Map.size}개`;
+      if (matchedCount > 0) {
+        playPopSound();
+      }
+      mp3FileInput.value = '';
+    });
+
+    function playAnimalSound(animal) {
+      stopAllAnimalSounds();
+      const src = localMp3Map.get(animal.id) || animal.file;
+
+      try {
+        const audio = new Audio(src);
+        currentHtmlAudio = audio;
+        let fallbackTriggered = false;
+
+        const triggerFallback = () => {
+          if (fallbackTriggered) return;
+          fallbackTriggered = true;
+          if (currentHtmlAudio === audio) {
+            currentHtmlAudio = null;
+          }
+          playFallbackAnimalSound(animal.id);
+        };
+
+        audio.addEventListener('error', triggerFallback, { once: true });
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(triggerFallback);
+        }
+      } catch (err) {
+        playFallbackAnimalSound(animal.id);
+      }
+    }
+
+    function renderSoundGrid() {
+      const grid = document.getElementById('sound-grid');
+      grid.innerHTML = '';
+      ANIMALS.forEach(animal => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `fairy-card h-full rounded-2xl sm:rounded-3xl p-2 sm:p-4 flex flex-col items-center justify-center gap-1 sm:gap-2 bg-gradient-to-br ${animal.bg} border-4 ${animal.border} cursor-pointer focus:outline-none`;
+        btn.innerHTML = `
+          <span class="sound-emoji drop-shadow-sm">${animal.emoji}</span>
+          <span class="sound-name text-slate-800">${animal.name}</span>
+          <span class="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full bg-white/80 text-purple-700 shadow-xs">🔊 듣기</span>
+        `;
+        btn.addEventListener('click', () => {
+          btn.classList.remove('animate-animal-bounce');
+          void btn.offsetWidth; // 리플로우로 애니메이션 재시작
+          btn.classList.add('animate-animal-bounce');
+          playAnimalSound(animal);
+        });
+        grid.appendChild(btn);
+      });
+    }
+    renderSoundGrid();
+
+    /* =========================================================================
+       5. [2. 짝맞추기 탭] 구현
+       ========================================================================= */
+    const memoryBoardWrap = document.getElementById('memory-board-wrap');
+    const memoryBoard = document.getElementById('memory-board');
+    const matchCountEl = document.getElementById('match-count');
+    const memoryWinBanner = document.getElementById('memory-win-banner');
+
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let isBoardLocked = false;
+
+    // 남은 가로·세로 공간 중 작은 쪽에 맞춰 4x4 정사각형 보드 크기 자동 계산
+    function resizeMemoryBoard() {
+      if (!memoryBoardWrap || memoryBoardWrap.offsetParent === null) return;
+      const rect = memoryBoardWrap.getBoundingClientRect();
+      const size = Math.max(220, Math.floor(Math.min(rect.width - 8, rect.height - 8, 600)));
+      memoryBoard.style.width = `${size}px`;
+      memoryBoard.style.height = `${size}px`;
+    }
+
+    function initMemoryGame() {
+      stopConfetti();
+      flippedCards = [];
+      matchedPairs = 0;
+      isBoardLocked = false;
+      matchCountEl.textContent = '0';
+      memoryWinBanner.classList.add('hidden');
+
+      // 8종 x 2장 = 16장 셔플
+      const deck = [...ANIMALS, ...ANIMALS]
+        .map(item => ({ ...item, sortKey: Math.random() }))
+        .sort((a, b) => a.sortKey - b.sortKey);
+
+      memoryBoard.innerHTML = '';
+      deck.forEach(cardData => {
+        const scene = document.createElement('div');
+        scene.className = 'card-scene w-full h-full cursor-pointer';
+
+        const inner = document.createElement('div');
+        inner.className = 'card-inner';
+        inner.dataset.animalId = cardData.id;
+
+        inner.innerHTML = `
+          <div class="card-face card-back">
+            <span class="memory-emoji drop-shadow">❓</span>
+          </div>
+          <div class="card-face card-front">
+            <span class="memory-emoji">${cardData.emoji}</span>
+            <span class="memory-name text-slate-700">${cardData.name}</span>
+          </div>
+        `;
+
+        scene.appendChild(inner);
+        scene.addEventListener('click', () => handleCardClick(inner));
+        memoryBoard.appendChild(scene);
+      });
+
+      resizeMemoryBoard();
+    }
+
+    function handleCardClick(cardInner) {
+      if (isBoardLocked) return;
+      if (cardInner.classList.contains('is-flipped') || cardInner.classList.contains('is-matched')) return;
+
+      playPopSound();
+      cardInner.classList.add('is-flipped');
+      flippedCards.push(cardInner);
+
+      if (flippedCards.length === 2) {
+        isBoardLocked = true;
+        const [first, second] = flippedCards;
+
+        if (first.dataset.animalId === second.dataset.animalId) {
+          // 일치!
+          setTimeout(() => {
+            first.classList.add('is-matched');
+            second.classList.add('is-matched');
+            matchedPairs++;
+            matchCountEl.textContent = String(matchedPairs);
+            flippedCards = [];
+            isBoardLocked = false;
+
+            if (matchedPairs === 8) {
+              playWinMelody();
+              memoryWinBanner.classList.remove('hidden');
+              startConfetti();
+            } else {
+              playMatchSuccessSound();
+            }
+          }, 300);
+        } else {
+          // 불일치: 잠시 후 다시 뒤집힘
+          setTimeout(() => {
+            first.classList.remove('is-flipped');
+            second.classList.remove('is-flipped');
+            flippedCards = [];
+            isBoardLocked = false;
+          }, 850);
+        }
+      }
+    }
+
+    document.getElementById('memory-restart-btn').addEventListener('click', () => {
+      playPopSound();
+      initMemoryGame();
+    });
+    document.getElementById('memory-win-restart-btn').addEventListener('click', () => {
+      playPopSound();
+      initMemoryGame();
+    });
+    initMemoryGame();
+
+    /* =========================================================================
+       6. [3. 상상 동물 꾸미기 탭] 구현 (30개 이상 SVG 파츠 + 완벽한 터치/마우스 조작)
+       ========================================================================= */
+    const creatorStage = document.getElementById('creator-stage');
+    const faceBase = document.getElementById('face-base');
+    const selectedNameEl = document.getElementById('selected-part-name');
+    const selectedScaleEl = document.getElementById('selected-part-scale');
+    const selectedAngleEl = document.getElementById('selected-part-angle');
+    const ctrlBtns = document.querySelectorAll('.ctrl-btn');
+
+    let creatorInitialized = false;
+    let selectedPart = null;
+    let topZIndex = 20;
+    const partInstances = [];
+
+    // 랜덤 예쁜 컬러 팔레트
+    const PRETTY_COLORS = [
+      '#FF6B9D', '#FF9F43', '#FECA57', '#1DD1A1', '#48DBFB',
+      '#54A0FF', '#5F27CD', '#C44569', '#F368E0', '#00D2D3',
+      '#FF6348', '#2ED573', '#1E90FF', '#A29BFE', '#FD79A8',
+      '#3B3B98', '#EAB543', '#55E6C1', '#2C3A47'
+    ];
+
+    // 32개의 다양한 SVG 파츠 정의 (초기 위치는 스테이지 비율 %로 지정하여 PC/모바일 모두 깔끔히 배치)
+    const PART_DEFS = [
+      // === 눈 (9개) ===
+      {
+        name: '초롱초롱 눈(좌)', baseW: 54, xPct: 12, yPct: 14,
+        svg: `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#2C3A47" class="colorable"/><circle cx="22" cy="21" r="8" fill="#FFFFFF"/><circle cx="38" cy="36" r="4" fill="#FFFFFF"/></svg>`
+      },
+      {
+        name: '초롱초롱 눈(우)', baseW: 54, xPct: 22, yPct: 14,
+        svg: `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#2C3A47" class="colorable"/><circle cx="22" cy="21" r="8" fill="#FFFFFF"/><circle cx="38" cy="36" r="4" fill="#FFFFFF"/></svg>`
+      },
+      {
+        name: '반짝 별 눈(좌)', baseW: 54, xPct: 10, yPct: 29,
+        svg: `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#5F27CD" class="colorable"/><polygon points="30,12 35,24 48,25 38,34 41,47 30,40 19,47 22,34 12,25 25,24" fill="#FECA57"/></svg>`
+      },
+      {
+        name: '반짝 별 눈(우)', baseW: 54, xPct: 20, yPct: 29,
+        svg: `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="#5F27CD" class="colorable"/><polygon points="30,12 35,24 48,25 38,34 41,47 30,40 19,47 22,34 12,25 25,24" fill="#FECA57"/></svg>`
+      },
+      {
+        name: '웃는 눈(좌)', baseW: 54, xPct: 10, yPct: 43,
+        svg: `<svg viewBox="0 0 60 40"><path d="M8 30 Q30 4 52 30" fill="none" stroke="#2C3A47" stroke-width="8" stroke-linecap="round" class="colorable-stroke"/></svg>`
+      },
+      {
+        name: '웃는 눈(우)', baseW: 54, xPct: 20, yPct: 43,
+        svg: `<svg viewBox="0 0 60 40"><path d="M8 30 Q30 4 52 30" fill="none" stroke="#2C3A47" stroke-width="8" stroke-linecap="round" class="colorable-stroke"/></svg>`
+      },
+      {
+        name: '하트 눈(좌)', baseW: 52, xPct: 10, yPct: 57,
+        svg: `<svg viewBox="0 0 60 60"><path d="M30 52 C12 38 6 24 14 14 C21 6 28 12 30 18 C32 12 39 6 46 14 C54 24 48 38 30 52 Z" fill="#FF6B9D" class="colorable"/></svg>`
+      },
+      {
+        name: '하트 눈(우)', baseW: 52, xPct: 20, yPct: 57,
+        svg: `<svg viewBox="0 0 60 60"><path d="M30 52 C12 38 6 24 14 14 C21 6 28 12 30 18 C32 12 39 6 46 14 C54 24 48 38 30 52 Z" fill="#FF6B9D" class="colorable"/></svg>`
+      },
+      {
+        name: '윙크 눈', baseW: 54, xPct: 14, yPct: 71,
+        svg: `<svg viewBox="0 0 60 40"><path d="M10 10 L46 22 L10 34" fill="none" stroke="#2C3A47" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" class="colorable-stroke"/></svg>`
+      },
+
+      // === 코 (4개) ===
+      {
+        name: '돼지 코', baseW: 68, xPct: 88, yPct: 15,
+        svg: `<svg viewBox="0 0 80 54"><ellipse cx="40" cy="27" rx="34" ry="22" fill="#FDA4AF" stroke="#F43F5E" stroke-width="3" class="colorable"/><ellipse cx="28" cy="27" rx="6" ry="10" fill="#BE123C"/><ellipse cx="52" cy="27" rx="6" ry="10" fill="#BE123C"/></svg>`
+      },
+      {
+        name: '강아지·곰 코', baseW: 56, xPct: 78, yPct: 15,
+        svg: `<svg viewBox="0 0 64 50"><path d="M10 18 Q32 4 54 18 Q58 34 32 44 Q6 34 10 18 Z" fill="#3B2F2F" class="colorable"/><ellipse cx="24" cy="18" rx="7" ry="3.5" fill="rgba(255,255,255,0.45)"/></svg>`
+      },
+      {
+        name: '오리 부리', baseW: 72, xPct: 88, yPct: 29,
+        svg: `<svg viewBox="0 0 84 48"><path d="M6 26 Q42 2 78 26 Q42 46 6 26 Z" fill="#FB923C" stroke="#EA580C" stroke-width="3" class="colorable"/><path d="M16 26 Q42 32 68 26" fill="none" stroke="#C2410C" stroke-width="2.5"/></svg>`
+      },
+      {
+        name: '코끼리 코', baseW: 66, xPct: 78, yPct: 31,
+        svg: `<svg viewBox="0 0 70 90"><path d="M24 8 C24 45 20 68 42 74 C54 77 60 66 52 58 C46 53 42 60 44 64" fill="none" stroke="#93C5FD" stroke-width="18" stroke-linecap="round" class="colorable-stroke"/></svg>`
+      },
+
+      // === 입 (4개) ===
+      {
+        name: '활짝 웃는 입', baseW: 72, xPct: 88, yPct: 45,
+        svg: `<svg viewBox="0 0 80 50"><path d="M10 12 Q40 48 70 12 Z" fill="#FB7185" stroke="#BE123C" stroke-width="4" stroke-linejoin="round" class="colorable"/><path d="M26 30 Q40 40 54 30" fill="#FDA4AF"/></svg>`
+      },
+      {
+        name: '고양이 입', baseW: 68, xPct: 78, yPct: 46,
+        svg: `<svg viewBox="0 0 80 42"><path d="M12 24 Q26 38 40 20 Q54 38 68 24" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="colorable-stroke"/></svg>`
+      },
+      {
+        name: '혀 내민 입', baseW: 68, xPct: 88, yPct: 59,
+        svg: `<svg viewBox="0 0 80 56"><path d="M12 18 Q40 36 68 18" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round"/><path d="M28 24 C28 48 52 48 52 24 Z" fill="#F43F5E" class="colorable"/></svg>`
+      },
+      {
+        name: '놀란 입', baseW: 44, xPct: 78, yPct: 59,
+        svg: `<svg viewBox="0 0 50 56"><ellipse cx="25" cy="28" rx="16" ry="20" fill="#FB7185" stroke="#BE123C" stroke-width="4" class="colorable"/></svg>`
+      },
+
+      // === 모자·귀·머리장식 (10개) ===
+      {
+        name: '동화 왕관', baseW: 92, xPct: 50, yPct: 10,
+        svg: `<svg viewBox="0 0 100 66"><polygon points="10,56 16,18 36,36 50,10 64,36 84,18 90,56" fill="#FACC15" stroke="#CA8A04" stroke-width="4" stroke-linejoin="round" class="colorable"/><circle cx="50" cy="42" r="6" fill="#EC4899"/><circle cx="28" cy="44" r="4.5" fill="#38BDF8"/><circle cx="72" cy="44" r="4.5" fill="#38BDF8"/></svg>`
+      },
+      {
+        name: '핑크 리본', baseW: 86, xPct: 36, yPct: 11,
+        svg: `<svg viewBox="0 0 96 56"><path d="M48 28 L14 8 C6 18 6 38 14 48 Z" fill="#F472B6" stroke="#DB2777" stroke-width="3" class="colorable"/><path d="M48 28 L82 8 C90 18 90 38 82 48 Z" fill="#F472B6" stroke="#DB2777" stroke-width="3" class="colorable"/><circle cx="48" cy="28" r="10" fill="#EC4899" stroke="#DB2777" stroke-width="3" class="colorable"/></svg>`
+      },
+      {
+        name: '파티 모자', baseW: 74, xPct: 64, yPct: 11,
+        svg: `<svg viewBox="0 0 80 86"><polygon points="40,12 10,78 70,78" fill="#A855F7" stroke="#7E22CE" stroke-width="3" stroke-linejoin="round" class="colorable"/><circle cx="40" cy="10" r="8" fill="#FDE047"/><circle cx="32" cy="46" r="5" fill="#F472B6"/><circle cx="49" cy="58" r="5" fill="#38BDF8"/></svg>`
+      },
+      {
+        name: '토끼 귀(좌)', baseW: 48, xPct: 26, yPct: 86,
+        svg: `<svg viewBox="0 0 54 100"><ellipse cx="27" cy="50" rx="20" ry="44" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="4" class="colorable"/><ellipse cx="27" cy="54" rx="10" ry="30" fill="#FBCFE8"/></svg>`
+      },
+      {
+        name: '토끼 귀(우)', baseW: 48, xPct: 35, yPct: 86,
+        svg: `<svg viewBox="0 0 54 100"><ellipse cx="27" cy="50" rx="20" ry="44" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="4" class="colorable"/><ellipse cx="27" cy="54" rx="10" ry="30" fill="#FBCFE8"/></svg>`
+      },
+      {
+        name: '곰 귀(좌)', baseW: 58, xPct: 45, yPct: 88,
+        svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#D97706" stroke="#B45309" stroke-width="3" class="colorable"/><circle cx="32" cy="34" r="14" fill="#FDE68A"/></svg>`
+      },
+      {
+        name: '곰 귀(우)', baseW: 58, xPct: 55, yPct: 88,
+        svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#D97706" stroke="#B45309" stroke-width="3" class="colorable"/><circle cx="32" cy="34" r="14" fill="#FDE68A"/></svg>`
+      },
+      {
+        name: '고양이 귀(좌)', baseW: 58, xPct: 65, yPct: 88,
+        svg: `<svg viewBox="0 0 64 64"><polygon points="32,8 8,56 56,56" fill="#FDBA74" stroke="#EA580C" stroke-width="3" stroke-linejoin="round" class="colorable"/><polygon points="32,20 18,50 46,50" fill="#FBCFE8"/></svg>`
+      },
+      {
+        name: '고양이 귀(우)', baseW: 58, xPct: 75, yPct: 88,
+        svg: `<svg viewBox="0 0 64 64"><polygon points="32,8 8,56 56,56" fill="#FDBA74" stroke="#EA580C" stroke-width="3" stroke-linejoin="round" class="colorable"/><polygon points="32,20 18,50 46,50" fill="#FBCFE8"/></svg>`
+      },
+      {
+        name: '꽃 머리핀', baseW: 56, xPct: 86, yPct: 87,
+        svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="16" r="12" fill="#F472B6" class="colorable"/><circle cx="48" cy="28" r="12" fill="#F472B6" class="colorable"/><circle cx="42" cy="46" r="12" fill="#F472B6" class="colorable"/><circle cx="22" cy="46" r="12" fill="#F472B6" class="colorable"/><circle cx="16" cy="28" r="12" fill="#F472B6" class="colorable"/><circle cx="32" cy="32" r="10" fill="#FACC15"/></svg>`
+      },
+
+      // === 꾸미기 소품 (8개) -> 총 35개 파츠 ===
+      {
+        name: '분홍 볼터치(좌)', baseW: 50, xPct: 10, yPct: 86,
+        svg: `<svg viewBox="0 0 60 36"><ellipse cx="30" cy="18" rx="26" ry="14" fill="#FB7185" opacity="0.65" class="colorable"/></svg>`
+      },
+      {
+        name: '분홍 볼터치(우)', baseW: 50, xPct: 18, yPct: 86,
+        svg: `<svg viewBox="0 0 60 36"><ellipse cx="30" cy="18" rx="26" ry="14" fill="#FB7185" opacity="0.65" class="colorable"/></svg>`
+      },
+      {
+        name: '동글 안경', baseW: 112, xPct: 86, yPct: 73,
+        svg: `<svg viewBox="0 0 120 48"><circle cx="30" cy="24" r="20" fill="rgba(255,255,255,0.35)" stroke="#334155" stroke-width="5" class="colorable-stroke"/><circle cx="90" cy="24" r="20" fill="rgba(255,255,255,0.35)" stroke="#334155" stroke-width="5" class="colorable-stroke"/><line x1="50" y1="24" x2="70" y2="24" stroke="#334155" stroke-width="5" class="colorable-stroke"/></svg>`
+      },
+      {
+        name: '하트 선글라스', baseW: 114, xPct: 14, yPct: 80,
+        svg: `<svg viewBox="0 0 124 52"><path d="M30 44 C14 32 8 20 16 12 C22 6 28 12 30 16 C32 12 38 6 44 12 C52 20 46 32 30 44 Z" fill="#EC4899" stroke="#FFFFFF" stroke-width="3" class="colorable"/><path d="M94 44 C78 32 72 20 80 12 C86 6 92 12 94 16 C96 12 102 6 108 12 C116 20 110 32 94 44 Z" fill="#EC4899" stroke="#FFFFFF" stroke-width="3" class="colorable"/><line x1="48" y1="18" x2="76" y2="18" stroke="#FFFFFF" stroke-width="4"/></svg>`
+      },
+      {
+        name: '신사 콧수염', baseW: 88, xPct: 26, yPct: 72,
+        svg: `<svg viewBox="0 0 100 36"><path d="M50 18 C40 4 22 6 10 20 C22 28 38 28 50 18 C62 28 78 28 90 20 C78 6 60 4 50 18 Z" fill="#475569" class="colorable"/></svg>`
+      },
+      {
+        name: '고양이 수염', baseW: 96, xPct: 74, yPct: 73,
+        svg: `<svg viewBox="0 0 110 40"><line x1="6" y1="10" x2="36" y2="16" stroke="#334155" stroke-width="4" stroke-linecap="round" class="colorable-stroke"/><line x1="4" y1="22" x2="36" y2="22" stroke="#334155" stroke-width="4" stroke-linecap="round" class="colorable-stroke"/><line x1="8" y1="34" x2="36" y2="28" stroke="#334155" stroke-width="4" stroke-linecap="round" class="colorable-stroke"/><line x1="104" y1="10" x2="74" y2="16" stroke="#334155" stroke-width="4" stroke-linecap="round" class="colorable-stroke"/><line x1="106" y1="22" x2="74" y2="22" stroke="#334155" stroke-width="4" stroke-linecap="round" class="colorable-stroke"/><line x1="102" y1="34" x2="74" y2="28" stroke="#334155" stroke-width="4" stroke-linecap="round" class="colorable-stroke"/></svg>`
+      },
+      {
+        name: '나비넥타이', baseW: 82, xPct: 50, yPct: 79,
+        svg: `<svg viewBox="0 0 90 48"><polygon points="45,24 10,6 10,42" fill="#EF4444" stroke="#B91C1C" stroke-width="3" stroke-linejoin="round" class="colorable"/><polygon points="45,24 80,6 80,42" fill="#EF4444" stroke="#B91C1C" stroke-width="3" stroke-linejoin="round" class="colorable"/><circle cx="45" cy="24" r="9" fill="#DC2626" class="colorable"/></svg>`
+      },
+      {
+        name: '반짝 별 스티커', baseW: 48, xPct: 92, yPct: 74,
+        svg: `<svg viewBox="0 0 60 60"><polygon points="30,4 37,21 56,22 41,34 46,53 30,42 14,53 19,34 4,22 23,21" fill="#FACC15" stroke="#EAB308" stroke-width="3" stroke-linejoin="round" class="colorable"/></svg>`
+      }
+    ];
+
+    function updatePartVisual(part) {
+      // 핵심: 크기 조절 시 width(baseW * scale)를 직접 변경하고 transform에는 translate(-50%, -50%) rotate(...)만 적용
+      part.el.style.width = `${part.baseW * part.scale}px`;
+      part.el.style.left = `${part.x}px`;
+      part.el.style.top = `${part.y}px`;
+      part.el.style.transform = `translate(-50%, -50%) rotate(${part.angle}deg)`;
+    }
+
+    function updateControlBar() {
+      if (!selectedPart) {
+        selectedNameEl.textContent = '파츠를 눌러보세요';
+        selectedScaleEl.textContent = '100%';
+        selectedAngleEl.textContent = '0°';
+        ctrlBtns.forEach(b => b.disabled = true);
+        return;
+      }
+      selectedNameEl.textContent = selectedPart.name;
+      selectedScaleEl.textContent = `${Math.round(selectedPart.scale * 100)}%`;
+      const normAngle = ((Math.round(selectedPart.angle) % 360) + 360) % 360;
+      selectedAngleEl.textContent = `${normAngle}°`;
+      ctrlBtns.forEach(b => b.disabled = false);
+    }
+
+    function selectPart(part) {
+      if (selectedPart && selectedPart !== part) {
+        selectedPart.el.classList.remove('is-selected');
+      }
+      selectedPart = part;
+      if (part) {
+        topZIndex++;
+        part.el.style.zIndex = topZIndex;
+        part.el.classList.add('is-selected');
+      }
+      updateControlBar();
+    }
+
+    function randomizePartColor(part) {
+      const color = PRETTY_COLORS[Math.floor(Math.random() * PRETTY_COLORS.length)];
+      const fillEls = part.el.querySelectorAll('.colorable');
+      const strokeEls = part.el.querySelectorAll('.colorable-stroke');
+      fillEls.forEach(el => el.setAttribute('fill', color));
+      strokeEls.forEach(el => el.setAttribute('stroke', color));
+      playPopSound();
+    }
+
+    function clampScale(s) {
+      return Math.max(0.5, Math.min(2.6, s));
+    }
+
+    let lastStageW = 0;
+    let lastStageH = 0;
+
+    // 스테이지 크기에 맞춰 중앙 얼굴(#face-base) 크기 자동 계산 (작은 변의 48%, 145px~285px)
+    function updateFaceBaseSize(stageW, stageH) {
+      const minSide = Math.min(stageW, stageH);
+      const faceSize = Math.max(145, Math.min(285, Math.round(minSide * 0.48)));
+      faceBase.style.width = `${faceSize}px`;
+      faceBase.style.height = `${faceSize}px`;
+      return faceSize;
+    }
+
+    function initCreatorParts() {
+      creatorInitialized = true;
+      // 기존 파츠 제거
+      partInstances.forEach(p => p.el.remove());
+      partInstances.length = 0;
+      selectedPart = null;
+      topZIndex = 20;
+
+      const stageRect = creatorStage.getBoundingClientRect();
+      const stageW = stageRect.width || 800;
+      const stageH = stageRect.height || 500;
+      lastStageW = stageW;
+      lastStageH = stageH;
+
+      const faceSize = updateFaceBaseSize(stageW, stageH);
+      // 기준 얼굴 크기(250px) 대비 비율로 파츠 초기 크기 자동 조정
+      const sizeRatio = faceSize / 250;
+
+      PART_DEFS.forEach(def => {
+        const el = document.createElement('div');
+        el.className = 'part-item';
+        el.innerHTML = `
+          ${def.svg}
+          <div class="part-handle handle-rotate" title="돌리기">🔄</div>
+          <div class="part-handle handle-scale" title="크기 조절">⤢</div>
+        `;
+
+        const baseW = Math.max(28, Math.round(def.baseW * sizeRatio));
+        const initX = (def.xPct / 100) * stageW;
+        const initY = (def.yPct / 100) * stageH;
+
+        const part = {
+          name: def.name,
+          el,
+          origBaseW: def.baseW,
+          baseW,
+          xPct: def.xPct,
+          yPct: def.yPct,
+          initX,
+          initY,
+          x: initX,
+          y: initY,
+          scale: 1,
+          angle: 0,
+          origSvg: def.svg
+        };
+
+        updatePartVisual(part);
+        creatorStage.appendChild(el);
+        partInstances.push(part);
+
+        attachPartInteractions(part);
+      });
+
+      updateControlBar();
+    }
+
+    // 창 크기 변경 또는 태블릿 가로/세로 회전 시 파츠가 잘리지 않도록 비례 재조정
+    function resizeCreatorStage() {
+      if (!creatorInitialized || creatorStage.offsetParent === null) return;
+      const stageRect = creatorStage.getBoundingClientRect();
+      const stageW = stageRect.width;
+      const stageH = stageRect.height;
+      if (!stageW || !stageH) return;
+
+      const faceSize = updateFaceBaseSize(stageW, stageH);
+      const sizeRatio = faceSize / 250;
+      const ratioX = lastStageW ? stageW / lastStageW : 1;
+      const ratioY = lastStageH ? stageH / lastStageH : 1;
+
+      partInstances.forEach(part => {
+        part.baseW = Math.max(28, Math.round(part.origBaseW * sizeRatio));
+        part.initX = (part.xPct / 100) * stageW;
+        part.initY = (part.yPct / 100) * stageH;
+        part.x = Math.max(18, Math.min(stageW - 18, part.x * ratioX));
+        part.y = Math.max(18, Math.min(stageH - 18, part.y * ratioY));
+        updatePartVisual(part);
+      });
+
+      lastStageW = stageW;
+      lastStageH = stageH;
+    }
+
+    // 화면 크기 변경 및 태블릿 회전 대응
+    let resizeTimer = null;
+    function handleViewportResize() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        resizeMemoryBoard();
+        resizeCreatorStage();
+      }, 80);
+    }
+    window.addEventListener('resize', handleViewportResize);
+    window.addEventListener('orientationchange', handleViewportResize);
+
+    // 개별 파츠의 드래그, 클릭(색상 변경), 회전/크기 핸들, 휠 조작 바인딩
+    function attachPartInteractions(part) {
+      const rotateHandle = part.el.querySelector('.handle-rotate');
+      const scaleHandle = part.el.querySelector('.handle-scale');
+
+      // 1) 마우스 휠로 크기 조절
+      part.el.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        selectPart(part);
+        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+        part.scale = clampScale(part.scale + delta);
+        updatePartVisual(part);
+        updateControlBar();
+      }, { passive: false });
+
+      // 2) 회전 핸들 드래그
+      rotateHandle.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        selectPart(part);
+        rotateHandle.setPointerCapture(e.pointerId);
+
+        const stageRect = creatorStage.getBoundingClientRect();
+        const centerX = stageRect.left + part.x;
+        const centerY = stageRect.top + part.y;
+        const startPointerAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * (180 / Math.PI);
+        const startPartAngle = part.angle;
+
+        const onMove = (ev) => {
+          const curPointerAngle = Math.atan2(ev.clientY - centerY, ev.clientX - centerX) * (180 / Math.PI);
+          part.angle = startPartAngle + (curPointerAngle - startPointerAngle);
+          updatePartVisual(part);
+          updateControlBar();
+        };
+        const onUp = () => {
+          rotateHandle.removeEventListener('pointermove', onMove);
+          rotateHandle.removeEventListener('pointerup', onUp);
+          rotateHandle.removeEventListener('pointercancel', onUp);
+        };
+        rotateHandle.addEventListener('pointermove', onMove);
+        rotateHandle.addEventListener('pointerup', onUp);
+        rotateHandle.addEventListener('pointercancel', onUp);
+      });
+
+      // 3) 크기 조절 핸들 드래그
+      scaleHandle.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        selectPart(part);
+        scaleHandle.setPointerCapture(e.pointerId);
+
+        const stageRect = creatorStage.getBoundingClientRect();
+        const centerX = stageRect.left + part.x;
+        const centerY = stageRect.top + part.y;
+        const startDist = Math.max(10, Math.hypot(e.clientX - centerX, e.clientY - centerY));
+        const startScale = part.scale;
+
+        const onMove = (ev) => {
+          const curDist = Math.max(10, Math.hypot(ev.clientX - centerX, ev.clientY - centerY));
+          part.scale = clampScale(startScale * (curDist / startDist));
+          updatePartVisual(part);
+          updateControlBar();
+        };
+        const onUp = () => {
+          scaleHandle.removeEventListener('pointermove', onMove);
+          scaleHandle.removeEventListener('pointerup', onUp);
+          scaleHandle.removeEventListener('pointercancel', onUp);
+        };
+        scaleHandle.addEventListener('pointermove', onMove);
+        scaleHandle.addEventListener('pointerup', onUp);
+        scaleHandle.addEventListener('pointercancel', onUp);
+      });
+
+      // 4) 파츠 본체 드래그 & 6px 미만 클릭 시 색상 변경 (Pointer Events)
+      part.el.addEventListener('pointerdown', (e) => {
+        // 핸들 클릭은 위에서 처리
+        if (e.target.closest('.part-handle')) return;
+        // 멀티터치(두 손가락)가 진행 중이면 본체 단일 드래그 무시
+        if (activeTouchesCount >= 2) return;
+
+        e.stopPropagation();
+        selectPart(part);
+        part.el.setPointerCapture(e.pointerId);
+
+        const startClientX = e.clientX;
+        const startClientY = e.clientY;
+        const startPartX = part.x;
+        const startPartY = part.y;
+        let maxMoved = 0;
+
+        const onMove = (ev) => {
+          if (activeTouchesCount >= 2) return;
+          const dx = ev.clientX - startClientX;
+          const dy = ev.clientY - startClientY;
+          maxMoved = Math.max(maxMoved, Math.hypot(dx, dy));
+
+          const stageRect = creatorStage.getBoundingClientRect();
+          part.x = Math.max(15, Math.min(stageRect.width - 15, startPartX + dx));
+          part.y = Math.max(15, Math.min(stageRect.height - 15, startPartY + dy));
+          updatePartVisual(part);
+        };
+
+        const onUp = () => {
+          part.el.removeEventListener('pointermove', onMove);
+          part.el.removeEventListener('pointerup', onUp);
+          part.el.removeEventListener('pointercancel', onUp);
+
+          // 이동 거리 6px 미만이면 가벼운 클릭/터치 -> 색상 랜덤 변경 + '톡!' 효과음
+          if (maxMoved < 6 && activeTouchesCount < 2) {
+            randomizePartColor(part);
+          }
+        };
+
+        part.el.addEventListener('pointermove', onMove);
+        part.el.addEventListener('pointerup', onUp);
+        part.el.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    // 5) 태블릿 두 손가락 조작 (핀치 크기 조절 + 트위스트 회전)
+    let activeTouchesCount = 0;
+    let pinchStartDist = 0;
+    let pinchStartAngle = 0;
+    let pinchStartScale = 1;
+    let pinchStartPartAngle = 0;
+
+    creatorStage.addEventListener('touchstart', (e) => {
+      activeTouchesCount = e.touches.length;
+      if (e.touches.length === 2 && selectedPart) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        pinchStartDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        pinchStartAngle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * (180 / Math.PI);
+        pinchStartScale = selectedPart.scale;
+        pinchStartPartAngle = selectedPart.angle;
+      }
+    }, { passive: false });
+
+    creatorStage.addEventListener('touchmove', (e) => {
+      activeTouchesCount = e.touches.length;
+      if (e.touches.length === 2 && selectedPart && pinchStartDist > 0) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const curDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const curAngle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * (180 / Math.PI);
+
+        selectedPart.scale = clampScale(pinchStartScale * (curDist / pinchStartDist));
+        selectedPart.angle = pinchStartPartAngle + (curAngle - pinchStartAngle);
+        updatePartVisual(selectedPart);
+        updateControlBar();
+      }
+    }, { passive: false });
+
+    creatorStage.addEventListener('touchend', (e) => {
+      activeTouchesCount = e.touches.length;
+      if (e.touches.length < 2) {
+        pinchStartDist = 0;
+      }
+    });
+
+    // 스테이지 빈 공간 클릭 시 선택 해제
+    creatorStage.addEventListener('pointerdown', (e) => {
+      if (e.target === creatorStage || e.target === faceBase) {
+        selectPart(null);
+      }
+    });
+
+    // 상단 조작 바 버튼 이벤트
+    document.getElementById('btn-scale-down').addEventListener('click', () => {
+      if (!selectedPart) return;
+      selectedPart.scale = clampScale(selectedPart.scale - 0.15);
+      updatePartVisual(selectedPart);
+      updateControlBar();
+      playPopSound();
+    });
+    document.getElementById('btn-scale-up').addEventListener('click', () => {
+      if (!selectedPart) return;
+      selectedPart.scale = clampScale(selectedPart.scale + 0.15);
+      updatePartVisual(selectedPart);
+      updateControlBar();
+      playPopSound();
+    });
+    document.getElementById('btn-rotate-left').addEventListener('click', () => {
+      if (!selectedPart) return;
+      selectedPart.angle -= 15;
+      updatePartVisual(selectedPart);
+      updateControlBar();
+      playPopSound();
+    });
+    document.getElementById('btn-rotate-right').addEventListener('click', () => {
+      if (!selectedPart) return;
+      selectedPart.angle += 15;
+      updatePartVisual(selectedPart);
+      updateControlBar();
+      playPopSound();
+    });
+    document.getElementById('btn-color-part').addEventListener('click', () => {
+      if (!selectedPart) return;
+      randomizePartColor(selectedPart);
+    });
+    document.getElementById('btn-reset-part').addEventListener('click', () => {
+      if (!selectedPart) return;
+      selectedPart.x = selectedPart.initX;
+      selectedPart.y = selectedPart.initY;
+      selectedPart.scale = 1;
+      selectedPart.angle = 0;
+      // SVG 원본 색상 복원
+      const svgEl = selectedPart.el.querySelector('svg');
+      if (svgEl) {
+        const temp = document.createElement('div');
+        temp.innerHTML = selectedPart.origSvg;
+        svgEl.replaceWith(temp.firstElementChild);
+      }
+      updatePartVisual(selectedPart);
+      updateControlBar();
+      playPopSound();
+    });
+
+    // 전체 다시 하기 버튼 (위치, 크기, 회전, 색상 모두 초기화)
+    document.getElementById('creator-reset-btn').addEventListener('click', () => {
+      faceBase.style.backgroundColor = '#FEF08A';
+      initCreatorParts();
+      playPopSound();
+    });
+
+    // 하단 5가지 파스텔 얼굴 컬러 버튼
+    document.querySelectorAll('.face-color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        faceBase.style.backgroundColor = btn.dataset.faceColor;
+        playPopSound();
+      });
+    });
+  </script>
+</body>
+</html>
